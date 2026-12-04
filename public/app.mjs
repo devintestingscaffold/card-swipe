@@ -104,7 +104,11 @@ async function init() {
   const byName = (a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
   sorted.rank = [...catalog.cards].sort((a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a,b));
   sorted.date = [...catalog.cards].sort((a,b) => b.first.localeCompare(a.first) || byName(a,b));
-  for (const [code,name] of Object.entries(catalog.sets).sort((a,b) => a[1].localeCompare(b[1])))
+  const releaseDates = catalog.setReleaseDates || {};
+  const sets = Object.entries(catalog.sets).sort(([codeA, nameA], [codeB, nameB]) =>
+    (releaseDates[codeB] || '').localeCompare(releaseDates[codeA] || '') ||
+    nameA.localeCompare(nameB) || codeA.localeCompare(codeB));
+  for (const [code,name] of sets)
     el('set').add(new Option(name + ' (' + code.toUpperCase() + ')', code));
   const opening = indexedDB.open('card-swipe-setbook', 1);
   opening.onupgradeneeded = () => opening.result.createObjectStore('review');
