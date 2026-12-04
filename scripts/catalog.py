@@ -69,4 +69,10 @@ if __name__ == "__main__":
     jsonl = descriptor.get("jsonl_download_uri")
     with fetch(jsonl or descriptor["download_uri"]) as response:
         catalog = build(read_printings(response, bool(jsonl)), descriptor["updated_at"])
+    with fetch("https://api.scryfall.com/sets") as response:
+        set_list = json.load(response)
+    catalog["setReleaseDates"] = {
+        entry["code"]: entry["released_at"] for entry in set_list["data"]
+        if entry["code"] in catalog["sets"] and entry.get("released_at")
+    }
     Path("public/catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
