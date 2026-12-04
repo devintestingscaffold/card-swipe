@@ -1,11 +1,18 @@
 export const normalize = name => name.trim().toLowerCase().replace(/\s*\/\/\s*/g, ' // ').replace(/\s+/g, ' ');
 
 export function indexCatalog(catalog) {
-  const aliases = new Map(), byId = new Map(), canonical = new Map();
+  const aliases = new Map(), byId = new Map(), canonical = new Map(), printings = new Map();
   for (const c of catalog.cards) {
     byId.set(c.id, c);
     c.first = Object.values(c.sets).sort()[0];
     c.original = Object.keys(c.sets).filter(s => c.sets[s] === c.first).sort();
+    for (const [set, numbers] of Object.entries(c.numbers || {})) {
+      for (const number of numbers) {
+        const key = set + '/' + number.toLowerCase();
+        if (!printings.has(key)) printings.set(key, new Set());
+        printings.get(key).add(c.id);
+      }
+    }
     for (const name of [c.name, ...c.faces.map(f => f.name), ...c.aliases]) {
       const key = normalize(name);
       if (!aliases.has(key)) aliases.set(key, new Set());
@@ -15,13 +22,18 @@ export function indexCatalog(catalog) {
     if (!canonical.has(key)) canonical.set(key, new Set());
     canonical.get(key).add(c.id);
   }
-  return {byId, resolve(name, edition) {
+  return {byId, resolve(name, edition, number) {
     const key = normalize(name);
     const ids = canonical.get(key) || aliases.get(key);
-    if (!ids) return null;
-    if (ids.size === 1) return [...ids][0];
+    const printed = printings.get(edition + '/' + number.toLowerCase());
+    if (printed) {
+      const matches = [...printed].filter(id => !ids || ids.has(id));
+      if (matches.length) return matches;
+    }
+    if (!ids) return [];
+    if (ids.size === 1) return [...ids];
     const matches = [...ids].filter(id => Object.hasOwn(byId.get(id).sets, edition));
-    return matches.length === 1 ? matches[0] : null;
+    return matches.length === 1 ? matches : [];
   }};
 }
 
@@ -60,11 +72,11 @@ export function parseCollection(text, index) {
   });
   const owned = new Set(), unresolved = new Set();
   for (const [i, row] of rows.entries()) {
-    const [count, name, edition] = columns.map(n => row[n]?.trim());
+    const [count, name, edition, number] = columns.map(n => row[n]?.trim());
     if (row.length !== header.length || !/^\d+$/.test(count) || !name) throw Error('Invalid collection row ' + (i + 2));
     if (Number(count) === 0) continue;
-    const id = index.resolve(name, edition.toLowerCase());
-    if (id) owned.add(id); else unresolved.add(name);
+    const ids = index.resolve(name, edition.toLowerCase(), number);
+    if (ids.length) ids.forEach(id => owned.add(id)); else unresolved.add(name);
   }
   return {owned: [...owned], unresolved: [...unresolved]};
 }

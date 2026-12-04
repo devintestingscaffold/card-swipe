@@ -16,3 +16,15 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(card["printing"], "b")
         self.assertEqual(card["aliases"], ["Aube"])
         self.assertIsNone(card["rank"])
+
+    def test_reversible_printings_have_face_level_identity(self):
+        p = dict(id="r", games=["paper"], layout="reversible_card", name="Sun // Sun", lang="en",
+                 set="sld", collector_number="13", set_name="Secret Lair", released_at="2022-01-01",
+                 card_faces=[dict(name="Sun", oracle_id="sun"), dict(name="Sun", oracle_id="sun")])
+        card, = build([p], "v")["cards"]
+        self.assertEqual((card["name"], card["aliases"], len(card["faces"])), ("Sun", ["Sun // Sun"], 2))
+        p["card_faces"][1] = dict(name="Moon", oracle_id="moon")
+        p["name"] = "Sun // Moon"
+        cards = build([p], "v")["cards"]
+        self.assertEqual({c["id"] for c in cards}, {"sun", "moon"})
+        self.assertTrue(all(c["numbers"] == {"sld": ["13"]} for c in cards))

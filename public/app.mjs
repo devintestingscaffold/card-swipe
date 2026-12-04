@@ -67,12 +67,14 @@ function draw() {
 async function change(action) {
   if (busy || !db || el('controls').disabled) return;
   busy = true;
+  el("controls").disabled = true;
   try {
     action();
     state.positions[viewKey()] = {sort: state.sort, anchor: queue[cursor]?.id || null};
     state.catalogVersion = catalog.version;
     await persist();
     draw();
+    el("controls").disabled = false;
   } catch (error) {
     el('controls').disabled = true;
     say('Could not save progress. Reload before continuing. ' + error.message);
@@ -123,7 +125,11 @@ for (const id of ['set','mode','sort']) el(id).onchange = () => change(() => {
   history = []; rebuild();
 });
 for (const id of ['like','pass','skip']) el(id).onclick = () => decide(id);
-el('flip').onclick = () => { face = (face + 1) % queue[cursor].faces.length; draw(); };
+el('flip').onclick = () => {
+  if (busy || !queue[cursor]) return;
+  face = (face + 1) % queue[cursor].faces.length;
+  draw();
+};
 el('undo').onclick = () => change(() => {
   const last = history.pop();
   if (last.choice !== 'skip') delete state.decisions[last.id];

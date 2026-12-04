@@ -19,3 +19,7 @@ test('copy outputs one replaceable escaped member and backup round-trips', () =>
   assert.equal(member(s,'one',index.byId),'"one": []');
   assert.throws(() => validateState({...s, owned:[{}]}));
 });
+test('localized name resolves by exact edition and collector number', () => {
+  const idx = indexCatalog({cards:[{...card,numbers:{two:['17a']}}]});
+  assert.deepEqual(parseCollection(header+'1,Localized Title,TWO,17a',idx),{owned:['sun'],unresolved:[]});
+});
