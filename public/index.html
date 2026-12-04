@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' https://cards.scryfall.io; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Setbook · Missing card reviewer</title><link rel="stylesheet" href="./style.css"></head>
+<body><header><div class="brand"><span aria-hidden="true">♧</span> Setbook</div><details><summary>Collection &amp; backup</summary><div class="menu">
+<label>Import Moxfield CSV<input id="csv" type="file" accept=".csv,text/csv"></label><small id="imported">Choose a local collection to exclude owned cards.</small>
+<button id="backup">Download progress</button><label>Restore progress<input id="restore" type="file" accept=".json,application/json"></label>
+</div></details></header>
+<main><h1>Review missing cards</h1><p id="status" role="status">Loading the public card catalog…</p>
+<fieldset id="controls" disabled><legend>Review queue</legend><div class="filters">
+<label>Card set<select id="set"><option value="">Entire backlog</option></select></label>
+<label>View<select id="mode"><option value="all">All missing in set</option><option value="new">New to this set</option></select></label>
+<label>Sort by<select id="sort"><option value="rank">EDHREC rank</option><option value="date">Release date · newest first</option></select></label></div>
+<div class="count"><strong id="remaining"></strong><button id="undo" disabled>Undo</button></div>
+<article id="card" hidden><div class="art"><img id="art" alt=""><button id="flip" hidden>Other face</button></div><div class="details"><p id="meta"></p><h2 id="name"></h2><strong id="type"></strong><p id="rules"></p></div></article><p id="empty" hidden>You’ve reviewed every missing card in this view.</p>
+<div class="actions"><button id="pass">Pass</button><button id="skip">Skip for now</button><button id="like">Like</button></div>
+<section id="handoff" hidden><h2>Liked cards</h2><p>Replace this set’s entry inside <code>reviewed_set_likes</code> in your saved task.</p><textarea id="member" readonly aria-label="Set entry"></textarea><button id="copy">Copy liked cards</button><details><summary>Saved task example</summary><pre id="example"></pre></details></section>
+</fieldset></main><footer>Catalog and card images from Scryfall. Magic: The Gathering is a trademark of Wizards of the Coast. Collection and progress stay in this browser.</footer><script type="module" src="./app.mjs"></script></body></html>
